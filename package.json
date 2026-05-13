@@ -5,7 +5,13 @@
   "main": "index.js",
   "private": true,
   "scripts": {
-    "build": "turbo run build"
+    "build": "turbo run build",
+    "dev:softphone": "npm run dev --workspace=apps/softphone",
+    "build:softphone": "npm run build --workspace=apps/softphone",
+    "start:softphone": "npm run start --workspace=apps/softphone",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test"
   },
   "repository": {
     "type": "git",
@@ -24,6 +30,7 @@
   },
   "homepage": "https://github.com/twilio-labs/dev-phone#readme",
   "workspaces": [
+    "apps/softphone",
     "packages/plugin-dev-phone",
     "packages/dev-phone-ui"
   ],

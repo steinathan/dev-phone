@@ -5,6 +5,13 @@
         "build": {
             "dependsOn": ["^build"]
         },
+        "dev": {
+            "cache": false,
+            "persistent": true
+        },
+        "typecheck": {
+            "outputs": []
+        },
         "test": {
             "dependsOn": ["build"],
             "outputs": [],
