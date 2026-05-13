@@ -19,6 +19,7 @@ services:
     build:
       context: .
       dockerfile: apps/softphone/Dockerfile
+      target: runner
     environment:
       DATABASE_URL: postgres://softphone:softphone@postgres:5432/softphone
       SESSION_SECRET: change-me-in-production
@@ -33,6 +34,25 @@ services:
       WHITE_LABEL_PRIMARY_COLOR: ${WHITE_LABEL_PRIMARY_COLOR:-222.2 47.4% 11.2%}
     ports:
       - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/softphone/Dockerfile
+      target: builder
+    command: npm run db:migrate --workspace=apps/softphone
+    environment:
+      DATABASE_URL: postgres://softphone:softphone@postgres:5432/softphone
+      WHITE_LABEL_NAME: ${WHITE_LABEL_NAME:-SignalDesk}
+      WHITE_LABEL_LOGO_URL: ${WHITE_LABEL_LOGO_URL:-}
+      WHITE_LABEL_PRIMARY_COLOR: ${WHITE_LABEL_PRIMARY_COLOR:-222.2 47.4% 11.2%}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-password123456}
     depends_on:
       postgres:
         condition: service_healthy
