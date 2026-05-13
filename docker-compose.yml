@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:17
     environment:
       POSTGRES_DB: softphone
       POSTGRES_USER: softphone
@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U softphone -d softphone"]
+      test: [ "CMD-SHELL", "pg_isready -U softphone -d softphone" ]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -22,8 +22,10 @@ services:
       target: runner
     environment:
       DATABASE_URL: postgres://softphone:softphone@postgres:5432/softphone
-      SESSION_SECRET: change-me-in-production
-      APP_BASE_URL: http://localhost:3000
+      SESSION_SECRET: ${SESSION_SECRET:-dev-phone-local-session-secret-32-chars-min}
+      APP_BASE_URL: http://localhost:1337
+      HOSTNAME: 0.0.0.0
+      PORT: 1337
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_API_KEY_SID: ${TWILIO_API_KEY_SID:-}
@@ -33,12 +35,38 @@ services:
       WHITE_LABEL_LOGO_URL: ${WHITE_LABEL_LOGO_URL:-}
       WHITE_LABEL_PRIMARY_COLOR: ${WHITE_LABEL_PRIMARY_COLOR:-222.2 47.4% 11.2%}
     ports:
-      - "3000:3000"
+      - "1337:1337"
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: http app:1337 --log=stdout
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    ports:
+      - "4040:4040"
+    depends_on:
+      app:
+        condition: service_started
+
+  ngrok-dev:
+    profiles:
+      - dev
+    image: ngrok/ngrok:latest
+    command: http host.docker.internal:1337 --log=stdout
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    ports:
+      - "4040:4040"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   migrate:
     build:
@@ -51,8 +79,8 @@ services:
       WHITE_LABEL_NAME: ${WHITE_LABEL_NAME:-SignalDesk}
       WHITE_LABEL_LOGO_URL: ${WHITE_LABEL_LOGO_URL:-}
       WHITE_LABEL_PRIMARY_COLOR: ${WHITE_LABEL_PRIMARY_COLOR:-222.2 47.4% 11.2%}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-password123456}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-navicstein@gmail.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-@Navics123}
     depends_on:
       postgres:
         condition: service_healthy

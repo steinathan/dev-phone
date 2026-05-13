@@ -10,6 +10,12 @@ This is a monorepo that contains two Dev Phone packages:
 * the Dev Phone plugin, which uses the Twilio CLI to deploy Twilio account resources and launch a local development server to host the Dev Phone UI
 * The Dev Phone UI, the user interface for the Dev Phone. It is a react app that is tightly coupled with the CLI plugin
 
+## Dockerized white-label softphone
+
+This fork includes a new TypeScript softphone app in `apps/softphone`. It runs as a standalone Next.js app with Postgres 17, Docker Compose, Twilio Voice/SMS APIs, shadcn-style UI, and `just` commands.
+
+Read the setup guide: [`apps/softphone/README.md`](apps/softphone/README.md).
+
 ## Use the Dev Phone
 
 To use the Dev Phone, you'll need to first have [an up-to-date installation of the Twilio CLI](https://www.twilio.com/docs/twilio-cli/getting-started/install), as well as access to a spare Twilio phone number. That means that [you'll need an upgraded Twilio account](https://support.twilio.com/hc/en-us/articles/223183208-Upgrading-to-a-paid-Twilio-Account?_ga=2.24955578.160882329.1650457443-360531395.1625234680), not a trial account.
