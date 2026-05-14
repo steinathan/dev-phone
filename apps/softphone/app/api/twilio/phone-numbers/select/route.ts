@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getSql } from "@/lib/db/client";
 import { requireUser } from "@/lib/auth/session";
 import { getTwilioClient } from "@/lib/twilio/client";
-import { absoluteWebhookUrl } from "@/lib/twilio/webhooks";
+import { deployedWebhookUrls } from "@/lib/twilio/webhooks";
 import { publishRealtimeEvent } from "@/lib/realtime/bus";
 
 const bodySchema = z.object({
@@ -16,11 +16,12 @@ export async function POST(request: Request) {
   const user = await requireUser();
   const body = bodySchema.parse(await request.json());
   const client = getTwilioClient();
+  const webhooks = deployedWebhookUrls();
 
   await client.incomingPhoneNumbers(body.sid).update({
-    voiceUrl: absoluteWebhookUrl("/api/twilio/voice/inbound"),
-    smsUrl: absoluteWebhookUrl("/api/twilio/messages/inbound"),
-    statusCallback: absoluteWebhookUrl("/api/twilio/voice/status"),
+    voiceUrl: webhooks.voiceUrl,
+    smsUrl: webhooks.smsUrl,
+    statusCallback: webhooks.statusCallback,
   });
 
   const sql = getSql();

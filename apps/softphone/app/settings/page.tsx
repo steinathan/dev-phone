@@ -2,6 +2,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OperationalNumberCard } from "@/components/softphone/operational-number-card";
 import { getAppContext } from "@/lib/app-context";
 import { getSql } from "@/lib/db/client";
 
@@ -20,10 +21,20 @@ export default async function SettingsPage() {
     WHERE branding_settings.organization_id = ${user.organizationId}
     LIMIT 1
   `;
+  const phoneNumbers = await sql<
+    Array<{ sid: string; phoneNumber: string; friendlyName: string | null; isActive: boolean }>
+  >`
+    SELECT twilio_sid AS sid, phone_number AS "phoneNumber", friendly_name AS "friendlyName", is_active AS "isActive"
+    FROM phone_numbers
+    WHERE organization_id = ${user.organizationId}
+    ORDER BY is_active DESC, phone_number ASC
+  `;
 
   return (
     <AppShell user={user} productName={productName}>
       <div className="grid gap-4 xl:grid-cols-2">
+        <OperationalNumberCard initialPhoneNumbers={phoneNumbers} />
+
         <Card>
           <CardHeader>
             <CardTitle>White-label brand</CardTitle>

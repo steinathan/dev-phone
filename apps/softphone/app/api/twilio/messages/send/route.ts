@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSql } from "@/lib/db/client";
 import { requireUser } from "@/lib/auth/session";
+import { getEnv } from "@/lib/env";
 import { getTwilioClient } from "@/lib/twilio/client";
 import { publishRealtimeEvent } from "@/lib/realtime/bus";
 
@@ -14,11 +15,29 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   const user = await requireUser();
   const body = bodySchema.parse(await request.json());
-  const message = await getTwilioClient().messages.create({
+  const client = getTwilioClient();
+  const message = await client.messages.create({
     from: body.from,
     to: body.to,
     body: body.body,
   });
+  const env = getEnv();
+
+  if (env.TWILIO_CONVERSATION_SERVICE_SID && env.TWILIO_CONVERSATION_SID) {
+    await client.conversations.v1
+      .services(env.TWILIO_CONVERSATION_SERVICE_SID)
+      .conversations(env.TWILIO_CONVERSATION_SID)
+      .messages.create({
+        author: env.TWILIO_SOFTPHONE_IDENTITY,
+        body: body.body,
+        attributes: JSON.stringify({
+          direction: "outbound",
+          from: body.from,
+          to: body.to,
+          messageSid: message.sid,
+        }),
+      });
+  }
 
   const sql = getSql();
   const [row] = await sql`

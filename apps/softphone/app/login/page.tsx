@@ -22,11 +22,11 @@ export default async function LoginPage() {
           <form action="/api/auth/login" method="post" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" defaultValue="admin@example.com" required />
+              <Input id="email" name="email" type="email" defaultValue="navicstein@gmail.com" required />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" defaultValue="password123456" required />
+              <Input id="password" name="password" type="password" defaultValue="@Navics123" required />
             </div>
             <Button type="submit" className="mt-2">
               Sign in

@@ -8,7 +8,6 @@ Standalone TypeScript softphone app built with Next.js, shadcn-style UI, Twilio 
 - Node.js 22 if running outside Docker.
 - `just` if you want shortcut commands.
 - Twilio account credentials for real calls and SMS.
-- ngrok account/authtoken for local Twilio webhooks.
 
 ## Quick Start
 
@@ -19,7 +18,7 @@ just docker-build
 just docker-up
 ```
 
-`docker-build` builds the Docker images. `docker-up` starts Docker Compose in the background without rebuilding, waits for ngrok discovery inside `twilio-provision`, syncs the TwiML App to the current public tunnel URL, then attaches app/ngrok logs.
+`docker-build` builds the Docker images. `docker-up` provisions Twilio-hosted Functions, starts Docker Compose in the background without rebuilding, persists generated Twilio values to `.env`, restarts only the app container if `.env` changed, then attaches app logs.
 
 The app runs at:
 
@@ -55,13 +54,19 @@ Use `docker-reset` after changing Postgres major versions because old volumes ar
 Docker Compose reads these optional variables from your shell or `.env` at the repo root:
 
 ```bash
-NGROK_AUTHTOKEN=
-
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_API_KEY_SID=
 TWILIO_API_KEY_SECRET=
 TWILIO_TWIML_APP_SID=
+TWILIO_FUNCTION_BASE_URL=
+TWILIO_VOICE_WEBHOOK_URL=
+TWILIO_SMS_WEBHOOK_URL=
+TWILIO_VOICE_STATUS_CALLBACK_URL=
+TWILIO_CONVERSATION_SERVICE_SID=
+TWILIO_CONVERSATION_SID=
+TWILIO_SYNC_SERVICE_SID=
+TWILIO_SOFTPHONE_IDENTITY=agent
 
 WHITE_LABEL_NAME=SignalDesk
 WHITE_LABEL_LOGO_URL=
@@ -87,57 +92,51 @@ For real telephony, configure:
 
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
-- `TWILIO_API_KEY_SID`
-- `TWILIO_API_KEY_SECRET`
-- `TWILIO_TWIML_APP_SID`
 
-If you only have `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`, provision the Voice API key and TwiML App:
+If you only have `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`, provision everything else:
 
 ```bash
-just docker-up
 just twilio-provision
 ```
 
-`docker-up` starts the app and an ngrok sidecar. `twilio-provision` reads the ngrok HTTPS URL from `http://127.0.0.1:4040/api/tunnels`, creates or reuses a TwiML App, creates an API key only if missing, then prints:
+`twilio-provision` creates or reuses:
+
+- Voice API key.
+- TwiML App for browser outbound calls.
+- Twilio-hosted Serverless Functions for inbound calls, outbound-call TwiML, inbound SMS, and call status.
+- Twilio Conversations resources for realtime SMS.
+- Twilio Sync resources for call status history.
+
+It prints masked secrets and persists generated values to `.env`, including:
 
 ```text
 TWILIO_API_KEY_SID=SK...
-TWILIO_API_KEY_SECRET=...
+TWILIO_API_KEY_SECRET=********
 TWILIO_TWIML_APP_SID=AP...
-APP_BASE_URL=https://...
+TWILIO_FUNCTION_BASE_URL=https://...
+TWILIO_CONVERSATION_SID=CH...
+TWILIO_SYNC_SERVICE_SID=IS...
 ```
 
-Copy those values into `.env`. Twilio only shows the API key secret once. If `TWILIO_API_KEY_SID` and `TWILIO_API_KEY_SECRET` already exist, the command reuses them and only updates the TwiML App URL.
+`just docker-up` and `just dev` run provisioning automatically. The command is idempotent: it reuses existing `.env` values and only creates missing resources. It does not need ngrok for normal calls or SMS.
 
-Free ngrok URLs usually change every time the tunnel restarts. `just docker-up` runs this automatically, but you can run it manually if the tunnel changes while containers are already running:
+After provisioning, open `http://localhost:1337`, select an operational Twilio number in Settings or on the dashboard, and the app updates that number's Voice/SMS webhooks to the deployed Twilio Functions URLs.
 
-```bash
-just twilio-sync-url
-```
+The selected number is required for:
 
-That command is an alias for `twilio-provision`; it will not create a new API key if your existing API key env values are present.
-
-If you use another tunnel provider or a paid static ngrok domain, set `APP_BASE_URL=https://your-public-url` before running `just twilio-provision`.
-
-The app exposes webhook routes:
-
-```text
-POST /api/twilio/messages/inbound
-POST /api/twilio/voice/inbound
-POST /api/twilio/voice/outbound
-POST /api/twilio/voice/status
-```
-
-For local inbound calls/SMS from Twilio, expose `localhost:1337` with a public tunnel such as ngrok or Cloudflare Tunnel and set `APP_BASE_URL` to that public URL. The phone-number selection API updates Twilio webhooks to point at `APP_BASE_URL`.
+- Outbound calls: browser Twilio Voice SDK dials through the TwiML App.
+- Inbound calls: Twilio Functions dial the browser identity configured by `TWILIO_SOFTPHONE_IDENTITY`.
+- SMS: inbound messages enter Twilio Conversations and appear in the UI while the tab is open.
 
 ## Docker Services
 
-Compose starts three services:
+Compose starts three services by default:
 
 - `postgres`: Postgres 17 database, exposed on host port `5432`.
 - `migrate`: runs `npm run db:migrate --workspace=apps/softphone`, then exits.
 - `app`: Next.js standalone server, exposed on host port `1337`.
-- `ngrok`: exposes the app publicly for Twilio webhooks and publishes its local API on host port `4040`.
+
+An optional `ngrok` service remains under the `tunnel` Compose profile, but it is not used by the default workflow.
 
 Check status:
 
@@ -180,7 +179,7 @@ Start the Next.js dev server:
 just dev
 ```
 
-`just dev` starts Postgres, migrations, and an ngrok dev tunnel with Docker Compose, then starts the local Next.js dev server on port `1337` and syncs Twilio to the current ngrok URL.
+`just dev` provisions Twilio, starts Postgres and migrations with Docker Compose, then starts the local Next.js dev server on port `1337`. If provisioning changes `.env`, it restarts only the local dev server process.
 
 ## Quality Checks
 

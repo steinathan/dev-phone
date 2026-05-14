@@ -1,4 +1,4 @@
-set dotenv-load := true
+set dotenv-load := false
 
 alias up := docker-up
 alias down := docker-down
@@ -12,15 +12,19 @@ setup:
 dev:
     #!/usr/bin/env bash
     set -euo pipefail
-    docker compose stop app ngrok >/dev/null 2>&1 || true
-    docker compose --profile dev up --build -d postgres migrate ngrok-dev
-    cleanup() {
-      docker compose --profile dev stop ngrok-dev >/dev/null 2>&1 || true
-    }
-    trap cleanup EXIT INT TERM
+    before="$(shasum .env 2>/dev/null || true)"
+    npm run twilio:provision --workspace={{app}}
+    docker compose stop app >/dev/null 2>&1 || true
+    docker compose up -d postgres migrate
     PORT=1337 npm run dev --workspace={{app}} &
     app_pid=$!
-    npm run twilio:provision --workspace={{app}}
+    after="$(shasum .env 2>/dev/null || true)"
+    if [[ "$before" != "$after" ]]; then
+      kill "$app_pid" >/dev/null 2>&1 || true
+      wait "$app_pid" >/dev/null 2>&1 || true
+      PORT=1337 npm run dev --workspace={{app}} &
+      app_pid=$!
+    fi
     wait "$app_pid"
 
 build:
@@ -54,15 +58,29 @@ twilio-provision:
 twilio-sync-url: twilio-provision
 
 docker-up:
-    docker compose up -d
+    #!/usr/bin/env bash
+    set -euo pipefail
+    before="$(shasum .env 2>/dev/null || true)"
     npm run twilio:provision --workspace={{app}}
-    docker compose logs -f app ngrok
+    docker compose up -d postgres migrate app
+    after="$(shasum .env 2>/dev/null || true)"
+    if [[ "$before" != "$after" ]]; then
+      docker compose up -d --force-recreate --no-deps app
+    fi
+    docker compose logs -f app
 
 docker-down:
     docker compose down
 
 docker-reset:
+    #!/usr/bin/env bash
+    set -euo pipefail
     docker compose down -v
-    docker compose up -d
+    before="$(shasum .env 2>/dev/null || true)"
     npm run twilio:provision --workspace={{app}}
-    docker compose logs -f app ngrok
+    docker compose up -d postgres migrate app
+    after="$(shasum .env 2>/dev/null || true)"
+    if [[ "$before" != "$after" ]]; then
+      docker compose up -d --force-recreate --no-deps app
+    fi
+    docker compose logs -f app
