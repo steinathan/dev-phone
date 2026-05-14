@@ -115,7 +115,7 @@ function toTwilioUniqueName(value: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return normalized || "signaldesk-softphone";
+  return normalized || "NaviDesk-softphone";
 }
 
 async function getApiKey(client: twilio.Twilio, friendlyName: string) {
@@ -290,7 +290,7 @@ async function main() {
   loadRootEnv();
   const accountSid = required("TWILIO_ACCOUNT_SID");
   const authToken = required("TWILIO_AUTH_TOKEN");
-  const friendlyName = process.env.TWILIO_PROVISION_NAME || "SignalDesk Softphone";
+  const friendlyName = process.env.TWILIO_PROVISION_NAME || "NaviDesk Softphone";
   const serverlessServiceName = toTwilioUniqueName(friendlyName);
   const identity = process.env.TWILIO_SOFTPHONE_IDENTITY || "agent";
   const functionsHash = getFunctionsHash();

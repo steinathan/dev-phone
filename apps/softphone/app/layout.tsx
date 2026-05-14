@@ -3,7 +3,7 @@ import { getEnv } from "@/lib/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SignalDesk Softphone",
+  title: "NaviDesk Softphone",
   description: "A white-label Twilio softphone for calls, SMS, and call logs.",
 };
 

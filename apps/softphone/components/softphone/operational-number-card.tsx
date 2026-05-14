@@ -86,31 +86,30 @@ export function OperationalNumberCard({
   }, [phoneNumbers.length, refreshNumbers]);
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="overflow-hidden rounded-[1.5rem] border-white/70 bg-card/78 shadow-sm backdrop-blur">
+      <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-base">
               <Router />
               Operational phone
             </CardTitle>
-            <CardDescription>Active Twilio number used for outbound caller ID, inbound calls, and SMS.</CardDescription>
+            <CardDescription className="mt-1">Caller ID, inbound voice, and SMS identity.</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={refreshNumbers} disabled={loading}>
+          <Button variant="outline" size="icon" className="rounded-full" title="Refresh phone numbers" onClick={refreshNumbers} disabled={loading}>
             <RefreshCw />
-            Refresh
           </Button>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {activeNumber ? (
-          <div className="rounded-xl border bg-secondary/50 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-2xl font-semibold tracking-tight">{activeNumber.phoneNumber}</p>
+          <div className="rounded-2xl border border-border/60 bg-[linear-gradient(135deg,hsl(var(--secondary)/0.84),hsl(var(--background)/0.88))] p-4 shadow-inner">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-xl font-semibold tracking-tight tabular-nums">{activeNumber.phoneNumber}</p>
                 <p className="text-sm text-muted-foreground">{activeNumber.friendlyName || "Active Twilio number"}</p>
               </div>
-              <Badge variant="secondary">
+              <Badge variant="secondary" className="rounded-full">
                 <ShieldCheck />
                 Active
               </Badge>
@@ -135,14 +134,15 @@ export function OperationalNumberCard({
         {(!compact || !activeNumber) && (
           <div className="flex flex-col gap-2">
             {phoneNumbers.map((phoneNumber) => (
-              <div key={phoneNumber.sid} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
-                <div>
+              <div key={phoneNumber.sid} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/62 p-3">
+                <div className="min-w-0">
                   <p className="font-medium">{phoneNumber.phoneNumber}</p>
-                  <p className="text-xs text-muted-foreground">{phoneNumber.friendlyName || phoneNumber.sid}</p>
+                  <p className="truncate text-xs text-muted-foreground">{phoneNumber.friendlyName || phoneNumber.sid}</p>
                 </div>
                 <Button
                   variant={phoneNumber.isActive ? "secondary" : "outline"}
                   size="sm"
+                  className="rounded-full"
                   disabled={phoneNumber.isActive || selectingSid === phoneNumber.sid}
                   onClick={() => selectNumber(phoneNumber)}
                 >

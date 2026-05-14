@@ -46,7 +46,7 @@ services:
       TWILIO_SYNC_SERVICE_SID: ${TWILIO_SYNC_SERVICE_SID:-}
       TWILIO_SYNC_CALL_LOG_MAP_NAME: ${TWILIO_SYNC_CALL_LOG_MAP_NAME:-CallLog}
       TWILIO_SOFTPHONE_IDENTITY: ${TWILIO_SOFTPHONE_IDENTITY:-agent}
-      WHITE_LABEL_NAME: ${WHITE_LABEL_NAME:-SignalDesk}
+      WHITE_LABEL_NAME: ${WHITE_LABEL_NAME:-NaviDesk}
       WHITE_LABEL_LOGO_URL: ${WHITE_LABEL_LOGO_URL:-}
       WHITE_LABEL_PRIMARY_COLOR: ${WHITE_LABEL_PRIMARY_COLOR:-222.2 47.4% 11.2%}
     ports:
@@ -93,7 +93,7 @@ services:
     command: npm run db:migrate --workspace=apps/softphone
     environment:
       DATABASE_URL: postgres://softphone:softphone@postgres:5432/softphone
-      WHITE_LABEL_NAME: ${WHITE_LABEL_NAME:-SignalDesk}
+      WHITE_LABEL_NAME: ${WHITE_LABEL_NAME:-NaviDesk}
       WHITE_LABEL_LOGO_URL: ${WHITE_LABEL_LOGO_URL:-}
       WHITE_LABEL_PRIMARY_COLOR: ${WHITE_LABEL_PRIMARY_COLOR:-222.2 47.4% 11.2%}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-navicstein@gmail.com}

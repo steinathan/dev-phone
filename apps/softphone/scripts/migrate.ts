@@ -15,7 +15,7 @@ async function main() {
     console.log(`applied ${file}`);
   }
 
-  const orgName = process.env.WHITE_LABEL_NAME || "SignalDesk";
+  const orgName = process.env.WHITE_LABEL_NAME || "NaviDesk";
   const adminEmail = process.env.ADMIN_EMAIL || "admin@example.com";
   const adminPassword = process.env.ADMIN_PASSWORD || "password123456";
   const passwordHash = await bcrypt.hash(adminPassword, 12);

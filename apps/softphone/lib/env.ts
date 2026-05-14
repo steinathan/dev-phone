@@ -24,7 +24,7 @@ const envSchema = z.object({
   TWILIO_SYNC_SERVICE_SID: z.string().optional(),
   TWILIO_SYNC_CALL_LOG_MAP_NAME: z.string().default("CallLog"),
   TWILIO_SOFTPHONE_IDENTITY: z.string().default("agent"),
-  WHITE_LABEL_NAME: z.string().default("SignalDesk"),
+  WHITE_LABEL_NAME: z.string().default("NaviDesk"),
   WHITE_LABEL_LOGO_URL: z.string().optional(),
   WHITE_LABEL_PRIMARY_COLOR: z.string().default("222.2 47.4% 11.2%"),
 });
